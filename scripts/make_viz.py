@@ -38,7 +38,7 @@ def main():
     ax_bar.set_ylabel("Mean Precision@10 (%)")
     ax_bar.set_ylim(0, max(means) * 1.25)
     ax_bar.set_title(f"Mean P@10 over {metrics['n_queries']} queries\n(vs cross-encoder pseudo-relevance)")
-    for b, v in zip(bars, means):
+    for b, v in zip(bars, means, strict=False):
         ax_bar.text(b.get_x() + b.get_width()/2, v + 1, f"{v:.1f}%", ha="center", fontsize=11)
     ax_bar.grid(axis="y", alpha=0.3)
 
