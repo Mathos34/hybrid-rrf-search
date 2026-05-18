@@ -68,8 +68,14 @@ def main() -> None:
 
     for q in QUERIES:
         # Time each retriever in isolation.
-        t = time.perf_counter(); bm25_top = bm25.search(q, k=args.top_k);  bm25_lat.append(time.perf_counter()-t)
-        t = time.perf_counter(); dense_top = dense.search(q, k=args.top_k); dense_lat.append(time.perf_counter()-t)
+        t = time.perf_counter()
+        bm25_top = bm25.search(q, k=args.top_k)
+        bm25_lat.append(time.perf_counter() - t)
+
+        t = time.perf_counter()
+        dense_top = dense.search(q, k=args.top_k)
+        dense_lat.append(time.perf_counter() - t)
+
         t = time.perf_counter()
         bm25_pool = bm25.search(q, k=args.pool_k)
         dense_pool = dense.search(q, k=args.pool_k)
@@ -81,7 +87,7 @@ def main() -> None:
         union = list(dict.fromkeys(bm25_ids + dense_ids))
         pairs = [(q, docs[i].text) for i in union]
         scores = judge.predict(pairs, show_progress_bar=False).tolist()
-        order = sorted(zip(union, scores), key=lambda x: x[1], reverse=True)
+        order = sorted(zip(union, scores, strict=False), key=lambda x: x[1], reverse=True)
         gold = {i for i, _ in order[: args.top_k]}
 
         p10["bm25"].append(precision_at_k([i for i, _ in bm25_top], gold))
